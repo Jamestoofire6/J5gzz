@@ -1,0 +1,261 @@
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local LocalPlayer = Players.LocalPlayer
+local UIS = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+
+-- Global States
+getgenv().KillAllActive = false
+getgenv().SoundActive = false
+getgenv().KillAll2024Active = false
+getgenv().SBAimTrainerActive = false
+getgenv().AutoCycleActive = false
+
+-- List of Custom Names
+local CustomNames = {
+    "Amari baker", "Desire🏹", "[☔️]Hate", "🪐ASTRO", "🦇Meo", "🪓Zentra", 
+    "🩸 Scar", "🌪Taz", "⛷ Aodi", 
+    "💋Aury", "🔪Grimmy", "☁️Bengal", "😈Da Reaper", 
+    "💥RxckZ", "🥶DRIPZ", "👑Réàper", "🎸 Perc", 
+    "🛰Xàst", "🚷 Dan", "🚷 Toxic", 
+    "🛰 Rackzz", "🗽 Zez", "🗽 Vert", 
+    "🌸 Rula", "🎸 robbý", "表演 Kahv", 
+    "⚔️ Rocka", "🦇 Téc", "☦️ Autø", 
+    "ŤREÑCĦ $", "Trēndz", "Rizzi Gzz", "Evil", "DRIP", "Blikxz", "Tae $"
+}
+
+local currentNameIndex = 1
+
+-- --- THE CORE SYNC FUNCTION ---
+local function updateMyBodyTags(customText)
+    local char = LocalPlayer.Character
+    if not char then return end
+    local head = char:FindFirstChild("Head")
+    if not head then return end
+
+    local newName = customText or CustomNames[currentNameIndex]
+    local fixedWhite = Color3.fromRGB(255, 255, 255)
+
+    -- Fixed logic to check for nested MainFrames
+    local rankTag = head:FindFirstChild("RankTag")
+    if rankTag and rankTag:FindFirstChild("MainFrame") and rankTag.MainFrame:FindFirstChild("NameLabel") then
+        rankTag.MainFrame.NameLabel.Text = "Matrixconfig"
+        rankTag.MainFrame.NameLabel.TextColor3 = fixedWhite
+    end
+    
+    local nameTag = head:FindFirstChild("NameTag")
+    if nameTag and nameTag:FindFirstChild("MainFrame") and nameTag.MainFrame:FindFirstChild("NameLabel") then
+        nameTag.MainFrame.NameLabel.Text = newName
+        nameTag.MainFrame.NameLabel.TextColor3 = fixedWhite
+    end
+end
+
+-- --- Faster Random CYCLE LOOP ---
+task.spawn(function()
+    while true do
+        task.wait(1.2)
+        if getgenv().AutoCycleActive then
+            currentNameIndex = (currentNameIndex % #CustomNames) + 1
+            updateMyBodyTags()
+        end
+    end
+end)
+
+LocalPlayer.CharacterAdded:Connect(function(char)
+    task.wait(1.5) 
+    if getgenv().AutoCycleActive then
+        updateMyBodyTags()
+    else
+        updateMyBodyTags("Amari baker")
+    end
+end)
+
+-- --- GUI SETUP ---
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+ScreenGui.Name = "J5Hub_Short"
+ScreenGui.ResetOnSpawn = false
+
+local OpenBtn = Instance.new("TextButton", ScreenGui)
+OpenBtn.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+OpenBtn.Position = UDim2.new(0, 10, 0.5, -15)
+OpenBtn.Size = UDim2.new(0, 80, 0, 35)
+OpenBtn.Font = Enum.Font.GothamBold
+OpenBtn.Text = "J5 MENU"
+OpenBtn.TextColor3 = Color3.fromRGB(160, 160, 160)
+OpenBtn.Visible = false
+Instance.new("UICorner", OpenBtn).CornerRadius = UDim.new(0, 8)
+Instance.new("UIStroke", OpenBtn).Color = Color3.fromRGB(80, 80, 80)
+
+local MainFrame = Instance.new("Frame", ScreenGui)
+MainFrame.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+MainFrame.Position = UDim2.new(0.5, -150, 0.5, -150)
+MainFrame.Size = UDim2.new(0, 300, 0, 380) 
+MainFrame.Active = true
+MainFrame.Draggable = true -- Note: Draggable is deprecated but works for now
+Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 10)
+local MainStroke = Instance.new("UIStroke", MainFrame)
+MainStroke.Color = Color3.fromRGB(50, 50, 50)
+MainStroke.Thickness = 2
+
+local Title = Instance.new("TextLabel", MainFrame)
+Title.BackgroundTransparency = 1
+Title.Size = UDim2.new(1, 0, 0, 35)
+Title.Font = Enum.Font.GothamBold
+Title.Text = "J5👑 HUB Discord/tsbeenj5"
+Title.TextColor3 = Color3.fromRGB(200, 200, 200)
+Title.TextSize = 18
+
+local CloseBtn = Instance.new("TextButton", MainFrame)
+CloseBtn.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+CloseBtn.Position = UDim2.new(0.88, 0, 0.03, 0)
+CloseBtn.Size = UDim2.new(0, 25, 0, 25)
+CloseBtn.Text = "X"
+CloseBtn.TextColor3 = Color3.fromRGB(180, 0, 0)
+Instance.new("UICorner", CloseBtn)
+
+CloseBtn.MouseButton1Click:Connect(function()
+    MainFrame.Visible = false
+    OpenBtn.Visible = true
+end)
+OpenBtn.MouseButton1Click:Connect(function()
+    MainFrame.Visible = true
+    OpenBtn.Visible = false
+end)
+
+local function CreateToggle(text, pos, callback)
+    local b = Instance.new("TextButton", MainFrame)
+    b.Size = UDim2.new(0.85, 0, 0, 34) 
+    b.Position = pos
+    b.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+    b.Font = Enum.Font.GothamBold
+    b.Text = text .. ": OFF"
+    b.TextColor3 = Color3.fromRGB(160, 160, 160)
+    b.TextSize = 10 
+    Instance.new("UICorner", b).CornerRadius = UDim.new(0, 6)
+    local s = Instance.new("UIStroke", b)
+    s.Color = Color3.fromRGB(60, 60, 60)
+    
+    local active = false
+    b.MouseButton1Click:Connect(function()
+        active = not active
+        b.Text = text .. ": " .. (active and "ON" or "OFF")
+        b.TextColor3 = active and Color3.new(0, 1, 0) or Color3.fromRGB(160, 160, 160)
+        s.Color = active and Color3.new(0, 1, 0) or Color3.fromRGB(60, 60, 60)
+        callback(active)
+    end)
+end
+
+-- --- BUTTONS ---
+
+CreateToggle("KILL ALL", UDim2.new(0.075, 0, 0.12, 0), function(state)
+    getgenv().KillAllActive = state
+    if state then
+        task.spawn(function()
+            while getgenv().KillAllActive do
+                local gun = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Tool")
+                local inflict = ReplicatedStorage:FindFirstChild("InflictTarget")
+                if gun and inflict then
+                    for _, target in pairs(Players:GetPlayers()) do
+                        if not getgenv().KillAllActive then break end
+                        if target ~= LocalPlayer and target.Character and target.Character:FindFirstChild("Humanoid") then
+                            pcall(function()
+                                inflict:InvokeServer(gun, LocalPlayer, target.Character.Humanoid, target.Character.Head, math.huge, {0,0,false,false,nil,nil,100,100}, {false,5,3}, target.Character.Head, {false,{1930359546},1,1.5,1}, target.Character.Head.Position, Vector3.new(0,0,0), true)
+                            end)
+                        end
+                    end
+                end
+                task.wait(0.1)
+            end
+        end)
+    end
+end)
+
+CreateToggle("SOUND SPAM", UDim2.new(0.075, 0, 0.24, 0), function(state)
+    getgenv().SoundActive = state
+    if state then
+        task.spawn(function()
+            local audioRemote = ReplicatedStorage:WaitForChild("PlayAudio")
+            while getgenv().SoundActive do
+                for _, p in pairs(Players:GetPlayers()) do
+                    if p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
+                        pcall(function()
+                             audioRemote:FireServer("}0, { \n\n } ", "}, { ", {
+                                Pitch = 1, Volume = 500, EmitterSize = 400,
+                                SoundId = "rbxassetid://115317826766474", Replicate = true,
+                                Position = p.Character.HumanoidRootPart.Position, Effects = true
+                            })
+                        end)
+                    end
+                end
+                task.wait(0.7)
+            end
+        end)
+    end
+end)
+
+CreateToggle("CYCLE NAME", UDim2.new(0.075, 0, 0.36, 0), function(state)
+    getgenv().AutoCycleActive = state
+    if state then 
+        updateMyBodyTags() 
+    else
+        updateMyBodyTags("Amari baker")
+    end
+end)
+
+CreateToggle("Kill all (2024 sb only)", UDim2.new(0.075, 0, 0.48, 0), function(state)
+    getgenv().KillAll2024Active = state
+    if state then
+        task.spawn(function()
+            local remoteFolder = ReplicatedStorage:FindFirstChild("RemoteEvents")
+            local inflict = remoteFolder and remoteFolder:FindFirstChild("InflictTarget")
+            if not inflict then return end
+            
+            while getgenv().KillAll2024Active do
+                RunService.Heartbeat:Wait()
+                local tool = LocalPlayer.Backpack:FindFirstChild("Fist") or (LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Fist"))
+                if tool then
+                    for _, target in ipairs(Players:GetPlayers()) do
+                        if not getgenv().KillAll2024Active then break end
+                        if target ~= LocalPlayer and target.Character and target.Character:FindFirstChild("Humanoid") then
+                            local hrp = target.Character:FindFirstChild("HumanoidRootPart")
+                            local torso = target.Character:FindFirstChild("UpperTorso") or target.Character:FindFirstChild("Torso")
+                            if hrp and torso then
+                                -- FIXED: Removed invalid '=' symbols from the table below
+                                pcall(function()
+                                    inflict:FireServer(tool, target, target.Character.Humanoid, hrp, 24, {0, 0, false, false, 100, 100}, {false, 0, 3}, torso, {false, {245630994, 245631056, 245631167}, 0, 10, nil}, hrp.Position, Vector3.new(0, 1, 0), tick(), Vector3.new(1.5, 1.9, 1.1))
+                                end)
+                            end
+                        end
+                    end
+                end
+            end
+        end)
+    end
+end)
+
+CreateToggle("SB AIM TRAINER (KILL ALL)", UDim2.new(0.075, 0, 0.60, 0), function(state)
+    getgenv().SBAimTrainerActive = state
+    if state then
+        task.spawn(function()
+            while getgenv().SBAimTrainerActive do
+                RunService.Stepped:Wait()
+                local gun = LocalPlayer.Character and (LocalPlayer.Character:FindFirstChild("Tec-9 Drum") or LocalPlayer.Character:FindFirstChildOfClass("Tool"))
+                local inflict = ReplicatedStorage:FindFirstChild("InflictTarget")
+                if gun and inflict then
+                    for _, target in pairs(Players:GetPlayers()) do
+                        if not getgenv().SBAimTrainerActive then break end
+                        if target ~= LocalPlayer and target.Character and target.Character:FindFirstChild("Humanoid") and target.Character.Humanoid.Health > 0 then
+                            pcall(function()
+                                inflict:InvokeServer(gun, LocalPlayer, target.Character.Humanoid, target.Character.HumanoidRootPart, 25, {0, 0, false, false, nil, nil, 100, 100}, {false, 15, 3}, (target.Character:FindFirstChild("UpperTorso") or target.Character.HumanoidRootPart), {false, {1071015892}, 0, 10, nil}, {BaseDamage = 100, BulletPerShot = 8, FireRate = 0.01, Ammo = 1/0, BulletSpeed = 1000000, Range = 5000, Replicate = true})
+                            end)
+                        end
+                    end
+                end
+            end
+        end)
+    end
+end)
+
+-- Initial set
+if LocalPlayer.Character then updateMyBodyTags("Amari Young") end
